@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF3E2">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23F2643F'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23FFF7E7'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%2322B8A6'/%3E%3C/svg%3E">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>آخر حرف</title>
+<style>
+  :root{
+    --cream:#FFF3E2;
+    --card:#FFFFFF;
+    --ink:#3A2E2A;
+    --muted:#8A7A70;
+    --coral:#F2643F;
+    --coral-2:#FF8A5B;
+    --teal:#22B8A6;
+    --teal-2:#3FD3BF;
+    --yellow:#FFC94A;
+    --line:#FFDFC2;
+    --shadow:0 7px 20px rgba(210,130,80,.15);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(120% 60% at 90% -10%, #FFE2B8 0%, transparent 60%),
+      radial-gradient(90% 50% at 0% 110%, #D8F5EE 0%, transparent 60%),
+      var(--cream);
+    color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,system-ui,sans-serif;
+    padding:10px 12px calc(14px + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+
+  header{text-align:center;padding:0}
+  h1{
+    margin:0;font-size:27px;font-weight:900;letter-spacing:-.3px;line-height:1.25;
+    background:linear-gradient(180deg,#F2643F,#E4573A);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin:0;font-size:12.5px;color:var(--muted);font-weight:700}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:11px;
+  }
+
+  /* ---------- الكلمة وآخر حرف ---------- */
+  .word-card{display:flex;align-items:center;gap:11px}
+  .word-side{flex:1;min-width:0}
+  .lbl{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+  #word{
+    width:100%;height:54px;border-radius:15px;border:2px solid var(--line);
+    background:#FFFBF5;color:var(--ink);font-family:inherit;font-size:20px;font-weight:800;
+    text-align:center;padding:0 10px;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  #word::placeholder{color:#C9B8AC;font-weight:600;font-size:15px}
+  #word:focus{border-color:var(--coral-2);box-shadow:0 0 0 4px rgba(242,100,63,.12)}
+  .hint{font-size:11.5px;color:var(--muted);margin:5px 2px 0;line-height:1.45;min-height:16px}
+
+  .letter{
+    flex:0 0 104px;width:104px;height:104px;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 35%,#FFF6E7,#FFDDB8);
+    border:4px solid var(--coral-2);
+    box-shadow:0 6px 16px rgba(242,100,63,.16) inset,0 4px 12px rgba(210,130,80,.12);
+  }
+  .letter .cap{font-size:10px;font-weight:800;color:#B4735A;margin-top:-1px}
+  .letter .ch{font-size:54px;line-height:1;font-weight:900;color:var(--coral);margin-top:1px}
+  .letter .ch.empty{color:#D8BFAE}
+
+  /* ---------- المؤقت ---------- */
+  .timer-card{display:flex;align-items:center;gap:11px;padding-bottom:12px}
+  .ring-wrap{position:relative;flex:0 0 128px;width:128px;height:128px}
+  .ring{width:128px;height:128px;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+  .ring .bg{stroke:#FFE6CF}
+  .ring .fg{stroke:var(--teal);stroke-dasharray:326.7;stroke-dashoffset:0;transition:stroke .3s}
+  .ring.low .fg{stroke:var(--coral)}
+  .ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #secs{font-size:37px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .ring-num small{font-size:10.5px;font-weight:800;color:var(--muted);margin-top:2px}
+  .timer-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .turn{
+    align-self:flex-start;border:2px solid var(--line);background:#FFFBF5;color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;
+  }
+  .turn b{color:var(--coral)}
+  #startBtn{
+    height:54px;border:0;border-radius:16px;cursor:pointer;font-family:inherit;
+    font-size:19px;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,var(--coral-2),var(--coral));
+    box-shadow:0 5px 0 #D14A2B,0 8px 16px rgba(242,100,63,.26);
+    transition:transform .06s,box-shadow .06s;
+  }
+  #startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #D14A2B,0 5px 10px rgba(242,100,63,.22)}
+  #startBtn.running{background:linear-gradient(180deg,#9AA5A2,#7C8783);box-shadow:0 5px 0 #5F6A66,0 8px 16px rgba(90,100,96,.2)}
+  .msg{font-size:12.5px;font-weight:800;color:var(--muted);min-height:18px;line-height:1.35}
+  .msg.up{color:var(--coral)}
+
+  /* ---------- اللاعبين ---------- */
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .player{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:9px 9px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    border-top:4px solid var(--yellow);transition:box-shadow .15s,background .15s;
+  }
+  .player.p1{border-top-color:var(--teal)}
+  .player.p2{border-top-color:var(--coral)}
+  .player.turn-on{background:#FFFDF8;box-shadow:0 0 0 3px rgba(255,201,74,.35),var(--shadow)}
+  .pname{
+    width:100%;border:0;background:transparent;text-align:center;font-family:inherit;
+    font-size:14.5px;font-weight:900;color:var(--ink);padding:1px 0;border-radius:8px;outline:none;
+  }
+  .pname:focus{background:#FFF4E4}
+  .score{font-size:38px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .p1 .score{color:var(--teal)}
+  .p2 .score{color:var(--coral)}
+  .plus{
+    width:100%;height:46px;border:0;border-radius:13px;cursor:pointer;font-family:inherit;direction:ltr;
+    font-size:18px;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,var(--teal-2),var(--teal));
+    box-shadow:0 4px 0 #17897B;transition:transform .06s,box-shadow .06s;
+  }
+  .p2 .plus{background:linear-gradient(180deg,var(--coral-2),var(--coral));box-shadow:0 4px 0 #D14A2B}
+  .plus:active{transform:translateY(3px);box-shadow:0 1px 0 #17897B}
+  .p2 .plus:active{box-shadow:0 1px 0 #D14A2B}
+  .minus{
+    border:0;background:transparent;color:#BCA99C;font-family:inherit;font-size:12px;direction:ltr;
+    font-weight:800;padding:1px 8px 0;cursor:pointer;
+  }
+
+  /* ---------- المواضيع ---------- */
+  .topics-box{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:9px 10px 10px}
+  .topics-lbl{font-size:12px;font-weight:800;color:var(--muted);margin:0 2px 7px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    border:2px solid var(--line);background:#FFFBF5;color:var(--ink);font-family:inherit;
+    font-size:13px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer;
+    transition:background .12s,border-color .12s,transform .06s;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip.on{background:linear-gradient(180deg,#FFD873,var(--yellow));border-color:#F0B62F;box-shadow:0 3px 8px rgba(240,182,47,.3)}
+
+  #newRound{
+    height:46px;border:2px dashed #E9B489;background:transparent;border-radius:15px;
+    font-family:inherit;font-size:15px;font-weight:900;color:#C25A36;cursor:pointer;
+  }
+  #newRound:active{background:#FFF0E0}
+
+  .rules{margin:0;font-size:11px;line-height:1.65;color:var(--muted);text-align:center;font-weight:600}
+  .rules b{color:#B4735A}
+
+  /* ---------- شاشة الفوز ---------- */
+  .win{
+    position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:rgba(58,46,42,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    padding:22px;
+  }
+  .win[hidden]{display:none}
+  .win-card{
+    width:100%;max-width:320px;background:linear-gradient(180deg,#FFFDF8,#FFF1DC);
+    border:3px solid var(--yellow);border-radius:26px;padding:22px 18px 18px;text-align:center;
+    box-shadow:0 20px 50px rgba(60,30,10,.3);animation:pop .28s ease-out;
+  }
+  @keyframes pop{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+  .medal{
+    width:84px;height:84px;margin:0 auto;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 30%,#FFE9A8,#FFC94A);
+    border:3px solid #F0B62F;box-shadow:0 6px 14px rgba(240,182,47,.4);
+  }
+  .win-name{font-size:27px;font-weight:900;margin:10px 0 1px;color:var(--coral)}
+  .win-sub{font-size:13.5px;font-weight:800;color:var(--muted);margin:0 0 12px}
+  .win-score{font-size:14px;font-weight:800;color:var(--ink);margin:0 0 15px;line-height:1.7}
+  .win-score b{color:var(--coral);font-size:16px}
+  #winNew{
+    width:100%;height:54px;border:0;border-radius:16px;cursor:pointer;font-family:inherit;
+    font-size:17.5px;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,var(--teal-2),var(--teal));box-shadow:0 5px 0 #17897B;
+  }
+  #winNew:active{transform:translateY(3px);box-shadow:0 2px 0 #17897B}
+
+  @media (max-width:355px){
+    h1{font-size:24px}
+    .letter{flex-basis:92px;width:92px;height:92px}
+    .letter .ch{font-size:47px}
+    .ring-wrap,.ring{flex-basis:112px;width:112px;height:112px}
+    #secs{font-size:32px}
+    .score{font-size:33px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>آخر حرف</h1>
+    <p class="sub">لعبة يوسف وفراولة</p>
+  </header>
+
+  <!-- الكلمة الحالية + آخر حرف -->
+  <section class="card word-card">
+    <div class="word-side">
+      <label class="lbl" for="word">الكلمة اللي اتقالت</label>
+      <input id="word" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب الكلمة هنا" aria-label="الكلمة اللي اتقالت">
+      <p class="hint" id="hint"></p>
+    </div>
+    <div class="letter">
+      <span class="cap">آخر حرف</span>
+      <span class="ch empty" id="letter" aria-live="polite">؟</span>
+    </div>
+  </section>
+
+  <!-- المؤقت -->
+  <section class="card timer-card">
+    <div class="ring-wrap">
+      <svg class="ring" id="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="bg" cx="60" cy="60" r="52"></circle>
+        <circle class="fg" cx="60" cy="60" r="52" id="ringFg"></circle>
+      </svg>
+      <div class="ring-num">
+        <span id="secs">30</span>
+        <small>ثانية</small>
+      </div>
+    </div>
+    <div class="timer-side">
+      <button class="turn" id="turnChip" type="button">دور: <b>يوسف</b></button>
+      <button id="startBtn" type="button">ابدأ الدور</button>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- النتايج -->
+  <section class="players">
+    <div class="player p1" id="p0">
+      <input class="pname" id="name0" value="يوسف" maxlength="14" aria-label="اسم اللاعب الأول">
+      <div class="score" id="score0">0</div>
+      <button class="plus" type="button" data-plus="0">+1</button>
+      <button class="minus" type="button" data-minus="0">−1</button>
+    </div>
+    <div class="player p2" id="p1">
+      <input class="pname" id="name1" value="فراولة" maxlength="14" aria-label="اسم اللاعب التاني">
+      <div class="score" id="score1">0</div>
+      <button class="plus" type="button" data-plus="1">+1</button>
+      <button class="minus" type="button" data-minus="1">−1</button>
+    </div>
+  </section>
+
+  <!-- المواضيع -->
+  <section class="topics-box">
+    <p class="topics-lbl">الموضوع (تقدروا تغيروه في أي وقت)</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <button id="newRound" type="button">جولة جديدة</button>
+
+  <p class="rules">
+    واحد يقول كلمة، والتاني يرد بكلمة تبدأ بآخر حرف فيها. 30 ثانية للرد، وأول واحد يوصل 10 نقاط يكسب.<br>
+    <b>ة</b> بتتحسب <b>ت</b>، و<b>ى</b> بتتحسب <b>ي</b>، وممنوع تكرار كلمة اتقالت.
+  </p>
+</div>
+
+<!-- شاشة الفوز -->
+<div class="win" id="win" hidden>
+  <div class="win-card">
+    <div class="medal" aria-hidden="true">
+      <svg width="48" height="48" viewBox="0 0 48 48">
+        <path d="M24 5l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L24 33.7 12.7 39.6l2.2-12.5-9.1-8.9 12.6-1.8z"
+              fill="#FFF7E3" stroke="#F2643F" stroke-width="2.6" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="win-name" id="winName">يوسف</div>
+    <p class="win-sub">كسب الجولة!</p>
+    <p class="win-score" id="winScore"></p>
+    <button id="winNew" type="button">جولة جديدة</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TOTAL = 30000;        // 30 ثانية
+  var WIN_AT = 10;
+  var C = 2 * Math.PI * 52; // محيط دايرة المؤقت
+
+  var TOPICS = ["عادية", "أكل", "بلاد", "حاجات في البيت"];
+  var PLACEHOLDERS = ["اكتب الكلمة هنا", "اكتب كلمة أكل…", "اكتب اسم بلد أو مكان…", "اكتب حاجة في البيت…"];
+  var STORE = "lastLetter.v1";
+
+  var state = { names: ["يوسف", "فراولة"], scores: [0, 0], turn: 0, topic: 0 };
+  var running = false, endAt = 0, raf = null, left = TOTAL, lastSecs = -1, audioCtx = null;
+
+  var el = {
+    word: document.getElementById("word"),
+    hint: document.getElementById("hint"),
+    letter: document.getElementById("letter"),
+    ring: document.getElementById("ring"),
+    ringFg: document.getElementById("ringFg"),
+    secs: document.getElementById("secs"),
+    start: document.getElementById("startBtn"),
+    msg: document.getElementById("msg"),
+    turnChip: document.getElementById("turnChip"),
+    chips: document.getElementById("chips"),
+    newRound: document.getElementById("newRound"),
+    win: document.getElementById("win"),
+    winName: document.getElementById("winName"),
+    winScore: document.getElementById("winScore"),
+    winNew: document.getElementById("winNew"),
+    names: [document.getElementById("name0"), document.getElementById("name1")],
+    scores: [document.getElementById("score0"), document.getElementById("score1")],
+    cards: [document.getElementById("p0"), document.getElementById("p1")]
+  };
+
+  /* ---------- آخر حرف ---------- */
+  var DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200B-\u200F]/g;
+  var PUNCT = /[.,!?؟،؛:"'«»\u2018\u2019\u201C\u201D\-–—()\[\]{}…\/\\*_+=%$#@^&|~`]/g;
+
+  function lastLetter(raw){
+    var s = String(raw || "").replace(DIACRITICS, "").replace(/\s+/g, "").replace(PUNCT, "");
+    if(!s) return "";
+    var chars = Array.from(s);
+    var ch = chars[chars.length - 1];
+    if(ch === "ة") ch = "ت";
+    else if(ch === "ى") ch = "ي";
+    return ch;
+  }
+
+  function renderLetter(){
+    var ch = lastLetter(el.word.value);
+    if(ch){
+      el.letter.textContent = ch;
+      el.letter.classList.remove("empty");
+      el.hint.textContent = "الكلمة اللي بعدها تبدأ بحرف «" + ch + "»";
+    } else {
+      el.letter.textContent = "؟";
+      el.letter.classList.add("empty");
+      el.hint.textContent = "";
+    }
+  }
+
+  /* ---------- الصوت ---------- */
+  function tone(freq, start, dur, vol){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var t0 = audioCtx.currentTime + start;
+      var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
+    }catch(e){}
+  }
+  function timeUpSound(){ tone(680, 0, 0.3, 0.07); tone(500, 0.2, 0.4, 0.06); }
+
+  /* ---------- المؤقت ---------- */
+  function paintTimer(){
+    var ratio = Math.max(0, Math.min(1, left / TOTAL));
+    el.ringFg.style.strokeDashoffset = String(C * (1 - ratio));
+    var s = Math.ceil(left / 1000);
+    if(s !== lastSecs){ lastSecs = s; el.secs.textContent = String(s); }
+    el.ring.classList.toggle("low", left <= 10000 && left > 0);
+  }
+
+  function tick(){
+    left = Math.max(0, endAt - Date.now());
+    paintTimer();
+    if(left <= 0){ stopTimer(true); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function startTimer(){
+    running = true;
+    left = TOTAL;
+    endAt = Date.now() + TOTAL;
+    lastSecs = -1;
+    el.start.classList.add("running");
+    el.start.textContent = "وقّف الدور";
+    el.msg.textContent = "";
+    el.msg.classList.remove("up");
+    paintTimer();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+    tone(560, 0, 0.1, 0.05);
+  }
+
+  function stopTimer(finished){
+    running = false;
+    cancelAnimationFrame(raf);
+    el.start.classList.remove("running");
+    el.start.textContent = "ابدأ الدور";
+    if(finished){
+      left = 0;
+      paintTimer();
+      timeUpSound();
+      var other = 1 - state.turn;
+      el.msg.textContent = "خلص الوقت — النقطة لـ" + (state.names[other] || "الطرف التاني");
+      el.msg.classList.add("up");
+      state.turn = other;
+      renderTurn();
+      save();
+    }
+  }
+
+  function resetTimer(){
+    stopTimer(false);
+    left = TOTAL;
+    lastSecs = -1;
+    el.ring.classList.remove("low");
+    paintTimer();
+  }
+
+  /* ---------- الدور ---------- */
+  function renderTurn(){
+    el.turnChip.innerHTML = "دور: <b></b>";
+    el.turnChip.querySelector("b").textContent = state.names[state.turn] || "—";
+    el.cards[0].classList.toggle("turn-on", state.turn === 0);
+    el.cards[1].classList.toggle("turn-on", state.turn === 1);
+  }
+
+  /* ---------- النتايج ---------- */
+  function renderScores(){
+    el.scores[0].textContent = String(state.scores[0]);
+    el.scores[1].textContent = String(state.scores[1]);
+  }
+
+  function addPoint(i, delta){
+    state.scores[i] = Math.max(0, state.scores[i] + delta);
+    renderScores();
+    save();
+    if(delta > 0){
+      tone(760, 0, 0.09, 0.045);
+      if(state.scores[i] >= WIN_AT) showWin(i);
+    }
+  }
+
+  function showWin(i){
+    el.winName.textContent = state.names[i] || "الفايز";
+    el.winScore.innerHTML = "";
+    var b1 = document.createElement("b"); b1.textContent = state.names[0] + " " + state.scores[0];
+    var b2 = document.createElement("b"); b2.textContent = state.names[1] + " " + state.scores[1];
+    el.winScore.appendChild(b1);
+    el.winScore.appendChild(document.createTextNode("  •  "));
+    el.winScore.appendChild(b2);
+    el.win.hidden = false;
+    tone(660, 0, 0.16, 0.07); tone(880, 0.15, 0.18, 0.07); tone(1050, 0.3, 0.28, 0.06);
+  }
+
+  /* ---------- المواضيع ---------- */
+  function renderTopics(){
+    el.chips.innerHTML = "";
+    TOPICS.forEach(function(name, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (i === state.topic ? " on" : "");
+      b.textContent = name;
+      b.setAttribute("aria-pressed", i === state.topic ? "true" : "false");
+      b.addEventListener("click", function(){
+        state.topic = i;
+        renderTopics();
+        save();
+      });
+      el.chips.appendChild(b);
+    });
+    el.word.placeholder = PLACEHOLDERS[state.topic] || PLACEHOLDERS[0];
+  }
+
+  /* ---------- حفظ ---------- */
+  function save(){
+    try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(d && Array.isArray(d.names) && d.names.length === 2){
+        state.names = [String(d.names[0] || "يوسف").slice(0,14), String(d.names[1] || "فراولة").slice(0,14)];
+      }
+      if(d && Array.isArray(d.scores) && d.scores.length === 2){
+        state.scores = [Math.max(0, parseInt(d.scores[0],10) || 0), Math.max(0, parseInt(d.scores[1],10) || 0)];
+      }
+      if(d && typeof d.turn === "number") state.turn = d.turn === 1 ? 1 : 0;
+      if(d && typeof d.topic === "number" && d.topic >= 0 && d.topic < TOPICS.length) state.topic = d.topic;
+    }catch(e){}
+  }
+
+  /* ---------- الأحداث ---------- */
+  el.word.addEventListener("input", renderLetter);
+
+  el.start.addEventListener("click", function(){
+    if(running) stopTimer(false); else startTimer();
+  });
+
+  el.turnChip.addEventListener("click", function(){
+    state.turn = 1 - state.turn;
+    renderTurn(); save();
+  });
+
+  [0,1].forEach(function(i){
+    el.names[i].addEventListener("input", function(){
+      var v = el.names[i].value.replace(/\s+/g, " ").slice(0,14);
+      state.names[i] = v.trim() || (i === 0 ? "يوسف" : "فراولة");
+      renderTurn();
+      save();
+    });
+    el.names[i].addEventListener("blur", function(){
+      el.names[i].value = state.names[i];
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-plus]"), function(b){
+    b.addEventListener("click", function(){ addPoint(+b.getAttribute("data-plus"), 1); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-minus]"), function(b){
+    b.addEventListener("click", function(){ addPoint(+b.getAttribute("data-minus"), -1); });
+  });
+
+  function newRound(){
+    state.scores = [0, 0];
+    el.win.hidden = true;
+    el.word.value = "";
+    renderLetter();
+    renderScores();
+    el.msg.textContent = "";
+    el.msg.classList.remove("up");
+    resetTimer();
+    save();
+  }
+
+  el.newRound.addEventListener("click", newRound);
+  el.winNew.addEventListener("click", newRound);
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden && running) stopTimer(false);
+  });
+
+  /* ---------- التشغيل ---------- */
+  load();
+  el.names[0].value = state.names[0];
+  el.names[1].value = state.names[1];
+  renderLetter();
+  renderScores();
+  renderTurn();
+  renderTopics();
+  resetTimer();
+})();
+</script>
+</body>
+</html>
